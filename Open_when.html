@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>For My Favourite Boy</title>
+  <link href="https://fonts.googleapis.com/css?family=Dancing+Script:700|Roboto+Slab:400,700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #701930 0%, #b32c45 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Roboto Slab', serif;
+      overflow-y: auto;
+      position: relative;
+    }
+    .hearts-bg {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .milky-heart {
+      position: absolute;
+      width: 42px;
+      height: 38px;
+      opacity: 0.23;
+      filter: blur(0.3px);
+      z-index: 0;
+    }
+    .h1 { top: 8%; left: 10%; }
+    .h2 { top: 15%; right: 16%; transform: scale(0.86) rotate(-10deg);}
+    .h3 { top: 42%; left: 6%; transform: scale(1.2)rotate(12deg);}
+    .h4 { top: 62%; left: 22%;}
+    .h5 { bottom: 8%; right: 10%; transform: scale(1.1);}
+    .h6 { top: 70%; right: 22%; }
+    .h7 { bottom: 20%; left: 48%; transform: scale(0.78);}
+    .h8 { top: 30%; left: 54%; transform: rotate(-15deg);}
+    .h9 { bottom: 19%; right: 34%; }
+
+    header {
+      width: 100%;
+      text-align: center;
+      margin-top: 40px;
+      margin-bottom: 60px;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 3em;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px #701930AA;
+      margin: 0;
+    }
+    main {
+      background: transparent;
+      border-radius: 20px;
+      padding: 2.5em 2em 2em 2em;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      max-width: 900px;
+    }
+    .button-container {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      align-items: center;
+      margin-top: 20px;
+      z-index: 1;
+    }
+    .button-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 40px;
+      width: 100%;
+    }
+    .love-button {
+      background: linear-gradient(90deg, #fcf8f3 0%, #f5ece3 100%);
+      color: #701930;
+      border: none;
+      padding: 38px 55px;
+      border-radius: 40px;
+      font-size: 2em;
+      font-family: 'Dancing Script', cursive;
+      box-shadow: 0 4px 24px rgba(180, 60, 90, 0.10), 0 2px 6px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition:
+        transform 0.18s,
+        box-shadow 0.2s,
+        background 0.22s,
+        color 0.22s;
+      position: relative;
+      outline: none;
+      text-decoration: none;
+      margin-bottom: 10px;
+      border: 1px solid #e1d1cb;
+      z-index: 1;
+      min-width: 250px;
+      text-align: center;
+      white-space: pre-line;
+    }
+    .love-button:hover,
+    .love-button:focus-visible {
+      transform: scale(1.06);
+      background: linear-gradient(90deg, #fffdfa 0%, #f8e9e1 100%);
+      box-shadow: 0 8px 40px rgba(180,60,90,0.20), 0 8px 32px #fff3;
+      color: #b32c45;
+    }
+    .love-button::after {
+      content: ' ♥';
+      font-size: 0.9em;
+      opacity: 0.25;
+      transition: opacity 0.15s;
+    }
+    .love-button:hover::after,
+    .love-button:focus-visible::after {
+      opacity: 0.55;
+    }
+    @media (max-width: 900px) {
+      .button-row { gap:22px; }
+      .love-button { min-width: 185px; padding: 24px 6vw;}
+    }
+    @media (max-width: 650px) {
+      .button-container { gap:20px; }
+      .button-row { flex-direction: column; gap:16px; }
+      .love-button { font-size:1.2em; padding: 16px 4vw;}
+      h1 { font-size: 2em; }
+      main { padding: 1.3em 0.5em 1em 0.5em; }
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0; top: 0; right: 0; bottom: 0;
+      background: rgba(40, 14, 34, 0.78);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-content {
+      background: linear-gradient(120deg, #f7edf3 90%, #fffafa 100%);
+      border-radius: 24px;
+      box-shadow: 0 10px 50px #70193060;
+      max-width: 94vw;
+      width: 450px;
+      padding: 40px 32px 30px 32px;
+      color: #701930;
+      font-family: "Roboto Slab", serif;
+      text-align: center;
+      position: relative;
+      animation: popIn .38s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7) translateY(40px); opacity:0;}
+      90% { transform: scale(1.01);}
+      100% { transform: scale(1) translateY(0); opacity:1;}
+    }
+    .modal-message {
+      white-space: pre-line;
+      font-size: 1.14em;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+    .close-btn {
+      background: #fffdfa;
+      border: 1px solid #e1d1cb;
+      color: #b32c45;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.2em;
+      padding: 9px 36px;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 2px 18px #b32c4522;
+      transition: background 0.19s, color 0.19s;
+      margin-top: 6px;
+    }
+    .close-btn:hover {
+      background: #ffedf6;
+      color: #701930;
+    }
+
+    /* Password overlay styles */
+    .pw-overlay {
+      position: fixed;
+      z-index: 2000;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #701930 0%, #b32c45 100%);
+      transition: opacity 0.5s;
+    }
+    .pw-overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.6s, visibility 0s 0.6s;
+    }
+    .pw-box {
+      background: rgba(255,255,255,0.96);
+      border-radius: 22px;
+      padding: 48px 36px 40px 36px;
+      box-shadow: 0 10px 50px #70193050;
+      text-align: center;
+      max-width: 94vw;
+      width: 350px;
+      font-family: "Roboto Slab", serif;
+      min-height: 200px;
+    }
+    .pw-box h2 {
+      font-family: 'Dancing Script', cursive;
+      margin-top: 0;
+      margin-bottom: 30px;
+      color: #b32c45;
+      font-size: 2.2em;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .pw-input {
+      padding: 12px 28px;
+      font-size: 1.2em;
+      outline: none;
+      border-radius: 12px;
+      border: 1px solid #b32c45;
+      margin-bottom: 18px;
+      margin-top: 18px;
+      color: #701930;
+      background: #f8f5f0;
+      letter-spacing: 2px;
+      text-align: center;
+      font-family: 'Roboto Slab', serif;
+      width: 82%;
+      max-width: 210px;
+      box-sizing: border-box;
+    }
+    .pw-btn {
+      background: #b32c45;
+      color: #fff;
+      padding: 10px 40px;
+      font-size: 1.13em;
+      border: none;
+      border-radius: 18px;
+      font-family: 'Dancing Script', cursive;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 12px #70193033;
+      transition: background 0.17s, color 0.12s;
+    }
+    .pw-btn:hover {
+      background: #701930;
+      color: #ffedf6;
+    }
+    .pw-hint, .pw-wrong {
+      font-family: 'Roboto Slab', serif;
+      margin-top:20px;
+      margin-bottom: 0px;
+      color: #b32c45;
+      font-size: 1.08em;
+      min-height: 30px;
+      letter-spacing: 1px;
+    }
+    .pw-hint { font-style: italic; color:#701930 }
+    .pw-wrong { color: #b32c45; }
+  </style>
+</head>
+<body>
+  <!-- Open me first overlay and modal -->
+  <div id="firstModalOverlay" style="position:fixed;z-index:3000;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(112,25,48, 0.97);">
+    <button id="openMeFirstBtn" style="
+      background:linear-gradient(90deg,#fff8fd 0%,#fde1e7 100%);
+      color:#b32c45;font-family:'Dancing Script',cursive;font-size:2.1em;
+      border:none;padding:36px 70px;border-radius:40px;box-shadow:0 6px 35px #70193055;
+      cursor:pointer;transition:.17s;letter-spacing:2px;
+      " autofocus>Open me first ❣️</button>
+  </div>
+  <div id="firstMessageModal" style="
+    display:none;position:fixed;z-index:3100;inset:0;
+    align-items:center;justify-content:center;background:rgba(40,14,34,0.75);">
+    <div style="
+      background:linear-gradient(120deg,#fff3fa 90%,#fcf8f4 100%);
+      border-radius:28px;box-shadow:0 8px 38px #70193060;
+      width:370px;max-width:94vw;padding:40px 28px 30px 28px;
+      color:#701930;font-family:'Roboto Slab',serif;text-align:center;animation:popIn .4s;">
+      <div style="font-family:'Dancing Script',cursive;font-size:2em;color:#b32c45;margin-bottom:10px;">Hey Johnson!</div>
+      <div style="font-size:1.17em;white-space:pre-line;margin-bottom:14px;">
+        Yayayayayyy hiii johnsonnn aywa aamltelak website ya rohyyy, kont aayza akhalek mabsout be ay tare2a and i will continue to update it till it will be the final website, you are the most important person in my life, i love you habeby , hope you like itt❣️
+      </div>
+      <button id="closeFirstMsgBtn" style="
+        background:#fffdfa;border:1px solid #e1d1cb;color:#b32c45;
+        font-family:'Dancing Script',cursive;font-size:1.15em;padding:9px 34px;border-radius:30px;
+        cursor:pointer;box-shadow:0 2px 14px #b32c4522;transition:.18s;">Close</button>
+    </div>
+  </div>
+
+  <!-- Password protection overlay -->
+  <div class="pw-overlay" id="pwOverlay">
+    <div class="pw-box">
+      <h2>Enter password</h2>
+      <form id="pwForm" autocomplete="off">
+        <input class="pw-input" type="password" id="pwInput" placeholder="Password..." maxlength="12" autofocus>
+        <br>
+        <button type="submit" class="pw-btn">Open</button>
+      </form>
+      <div class="pw-wrong" id="pwWrong"></div>
+      <div class="pw-hint" id="pwHint"></div>
+    </div>
+  </div>
+
+  <!-- Hearts background -->
+  <div class="hearts-bg" aria-hidden="true">
+    <svg class="milky-heart h1" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.85" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h2" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.68" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h3" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.52" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h4" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.9" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h5" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.74" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h6" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.68" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h7" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.55" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h8" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.83" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+    <svg class="milky-heart h9" viewBox="0 0 50 45"><path fill="#fff" fill-opacity="0.74" d="M24.9,43.6c-0.7,0-1.4-0.3-2-0.8C12.3,33,3.3,25.2,1.6,16.6C0.6,11.5,3.5,6.7,8.7,5.4c3.4-0.8,7,0.5,9.3,3.2c2.4-2.7,5.9-3.9,9.3-3.2c5.2,1.3,8,6.1,7.1,11.2c-1.6,8.5-10.6,16.4-21.3,26.1C26.3,43.2,25.6,43.6,24.9,43.6z"></path></svg>
+  </div>
+
+  <!-- Main content -->
+  <header>
+    <h1>For My Favourite Boy</h1>
+  </header>
+  <main>
+    <div class="button-container">
+      <div class="button-row">
+        <a href="#" class="love-button" id="open-happy">Open when you're happy</a>
+        <a href="#" class="love-button" id="open-sad">Open when you're sad</a>
+      </div>
+      <div class="button-row">
+        <a href="#" class="love-button" id="open-see-me">Open when you want to see me</a>
+        <a href="#" class="love-button" id="open-birthday">Open when it's your birthday</a>
+      </div>
+    </div>
+  </main>
+  <!-- 4 special modals -->
+  <div class="modal-backdrop" id="happy-modal">
+    <div class="modal-content">
+      <div class="modal-message">
+        AAWWW 2OLYYY WHAT MAKES YOU HAPPYYY HALAANNN you deserve  everything you johnsonnn bgd entaaa aktar waheddd betbsetnyyyy fe hayateeeeeee fa you deserveee thisss and moreee zaii ma btt2aked en kolooo mabsouuttt w bethaleee ayyy a3daaa bgddd w wgodaakkk byhale kol hagaaa entaaa belnesbalyyy msh mograd habebyyyy w bas anaaa bashof eldonyaaa menwaraaa wentaaa mabsouutt w mn dehketaakkk bahes eniii msh aaiza hagaaa taneeee entaa byb2aaa shaklakkk moree attractive wentaa btedhak ala fekraa☺️ ana aarfa enk momkenn tekon mabsoutt aashan lesaa merakhem aalyaaa halaannn mslaannn bas rabena yesamhak law kedaaa bardo bahebaaakkkk💕💘🤗
+      </div>
+      <button class="close-btn" id="close-happy-btn">Close</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="sad-modal">
+    <div class="modal-content">
+      <div class="modal-message">
+        Rohyyy, i hope you know you are not alone it's okay to feel sad i am here for you, kol haga htaady ana aarfa en momken tehsal hagat enta msh aaref leh tehsalak aw leh tethat fel mwkef da bas enta aadet be aswa2 lahzat w dlw enta ba2et kwayes fa da kman hyaade b2manaa , ahhh enta bteeml nafsak fek elly mekafek aashan mabosaksh aywa aywaaa la msh elmarady 💋 MATKHALESH HAGA TEDAY2AK TANEE SAMEE333 alb w roh jojetoooo mynfaash yedaye2 kedaaa !!❤️
+      </div>
+      <button class="close-btn" id="close-modal-btn">Close</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="see-me-modal">
+    <div class="modal-content">
+      <div class="modal-message">
+        ROH ALBYYYYYYYY anaa kmannn nefsyyy ab2a maak awyyyyy da ahla wa2t belnesbaly aamtannnn i want to hold your warm big hand play with your hair and share our food/drink, my favorite memories lena ma baad lma bnb2a fe beet had mn sohabna w bahes w bnb2a a3den ala knaba wahda bahes ad ehh enii orayeba lekkk w lma ba23od gambak wenta btelaab playstation w kol lma tenfa3el ahadekkk, khalek zayii wana blaab msh bataasab khales wna balaab🤗 another favourite memory to me lma kona fel rehla btaat eskendrya wenta kont btetkalem ma elkhodam sohabna w masek edy mn elnahya eltanya aashan mahesesh eni lewahdy🥹, w another favourite memory lma aamltle surprise party w aazmt sohaby w kont mabsouta gdnnnn el youm da w lma kalemt babaakk awel maraaa wa2thaaa aashan ashkoro haseet enii orayeba lek bgddd, being with you makes me feel like little girl again i feel so comfortable and delighted with youuu my baby boyyy 💘
+      </div>
+      <button class="close-btn" id="close-see-me-btn">Close</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="birthday-modal">
+    <div class="modal-content">
+      <div class="modal-message">
+        TODAY IS MY FAVOURITE PERSON'S BIRTHDAYYY IT'S YOU JOHNSONNNNN theee dayyyy roh albyyyyyyy geehhhh w ba2et aktar wahdaaa mahzoza fel donyaaaa🤗❤️ the dayyy elly ba surprise youuu be my gifts w my ideas w isaaa kol sanaaa ashofaaakkk asaad waheddd fel youm daaa anaaa bahebaaakkk awyyyyyy you are such a pure soul enta tayebbb awyyyy ya johnson bgdd de haga msh baateref beha bas bgd you are so pure w aasol awy enta maanaa esmaakk gift from god bas you are not just a gift from god to your parents you are a gift from God leyaaaa kmannn i don't know how to do life without you, you are my world my love and my everything 🫂💖
+      </div>
+      <button class="close-btn" id="close-birthday-btn">Close</button>
+    </div>
+  </div>
+  <!-- Scripts -->
+  <script>
+    // "Open me first" Modal logic
+    const firstOverlay = document.getElementById('firstModalOverlay');
+    const openMeFirstBtn = document.getElementById('openMeFirstBtn');
+    const firstMsgModal = document.getElementById('firstMessageModal');
+    const closeFirstMsgBtn = document.getElementById('closeFirstMsgBtn');
+    openMeFirstBtn.onclick = function() {
+      firstMsgModal.style.display = "flex";
+      firstOverlay.style.display = "none";
+    }
+    closeFirstMsgBtn.onclick = function() {
+      firstMsgModal.style.display = "none";
+    }
+    firstMsgModal.onclick = function(e) {
+      if (e.target === firstMsgModal) firstMsgModal.style.display = "none";
+    }
+
+    // Password protection JS
+    const PASSWORD = '280225';
+    let failedOnce = false;
+    const pwOverlay = document.getElementById('pwOverlay');
+    const pwForm = document.getElementById('pwForm');
+    const pwInput = document.getElementById('pwInput');
+    const pwWrong = document.getElementById('pwWrong');
+    const pwHint = document.getElementById('pwHint');
+
+    pwForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(pwInput.value === PASSWORD){
+    pwOverlay.classList.add('hide');
+    setTimeout(() => { pwOverlay.style.display = 'none'; }, 600);
+    // Reset scroll lock so the full site is scrollable now
+    document.body.style.overflow = "";
+    document.body.style.overflowY = "";
+  } else {
+    pwWrong.textContent = "Incorrect password. Try again!";
+    if(!failedOnce){
+      pwHint.textContent = "An important date";
+      failedOnce = true;
+    }
+    pwInput.value = '';
+    pwInput.focus();
+  }
+});
+    pwInput.addEventListener('keydown', function(e){
+      if(e.key === "Enter") pwForm.dispatchEvent(new Event('submit'));
+    });
+    window.onload = function() {
+      pwInput.focus();
+      document.body.style.overflow = "hidden";
+    };
+
+    // Happy modal logic
+    const openHappyBtn = document.getElementById('open-happy');
+    const happyModal = document.getElementById('happy-modal');
+    const closeHappyBtn = document.getElementById('close-happy-btn');
+
+    openHappyBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      happyModal.classList.add('active');
+    });
+    closeHappyBtn.addEventListener('click', function() {
+      happyModal.classList.remove('active');
+    });
+    happyModal.addEventListener('click', function(e) {
+      if (e.target === happyModal) happyModal.classList.remove('active');
+    });
+
+    // Sad modal logic
+    const openSadBtn = document.getElementById('open-sad');
+    const sadModal = document.getElementById('sad-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+
+    openSadBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      sadModal.classList.add('active');
+    });
+    closeModalBtn.addEventListener('click', function() {
+      sadModal.classList.remove('active');
+    });
+    sadModal.addEventListener('click', function(e) {
+      if (e.target === sadModal) sadModal.classList.remove('active');
+    });
+
+    // See me modal logic
+    const openSeeMeBtn = document.getElementById('open-see-me');
+    const seeMeModal = document.getElementById('see-me-modal');
+    const closeSeeMeBtn = document.getElementById('close-see-me-btn');
+
+    openSeeMeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      seeMeModal.classList.add('active');
+    });
+    closeSeeMeBtn.addEventListener('click', function() {
+      seeMeModal.classList.remove('active');
+    });
+    seeMeModal.addEventListener('click', function(e) {
+      if (e.target === seeMeModal) seeMeModal.classList.remove('active');
+    });
+
+    // Birthday modal logic
+    const openBirthdayBtn = document.getElementById('open-birthday');
+    const birthdayModal = document.getElementById('birthday-modal');
+    const closeBirthdayBtn = document.getElementById('close-birthday-btn');
+
+    openBirthdayBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      birthdayModal.classList.add('active');
+    });
+    closeBirthdayBtn.addEventListener('click', function() {
+      birthdayModal.classList.remove('active');
+    });
+    birthdayModal.addEventListener('click', function(e) {
+      if (e.target === birthdayModal) birthdayModal.classList.remove('active');
+    });
+
+    // Close modals on esc key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === "Escape") {
+        happyModal.classList.remove('active');
+        sadModal.classList.remove('active');
+        seeMeModal.classList.remove('active');
+        birthdayModal.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
